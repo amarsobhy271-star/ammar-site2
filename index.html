@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeVerse Academy | Python, HTML5, JS & ML</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fira+Code:wght@400;600&family=Cinzel:wght@600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-main: #060911;
+            --bg-card: #0f172a;
+            --bg-card-hover: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-gold: #d4af37;
+            --border-color: rgba(255, 255, 255, 0.09);
+            --glass: rgba(15, 23, 42, 0.9);
+        }
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-card-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: rgba(15, 23, 42, 0.12);
+            --glass: rgba(255, 255, 255, 0.94);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg-main); color: var(--text-primary); line-height: 1.75; min-height: 100vh; }
+
+        /* LOGIN */
+        #login-screen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #1e293b 0%, #060911 68%); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        .login-card { width: 100%; max-width: 460px; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px -15px rgba(0,0,0,0.85); }
+        .login-banner { height: 150px; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.6rem; font-weight: 900; color: #d4af37; }
+        .login-body { padding: 1.8rem; color: #f8fafc; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; color: #cbd5e1; }
+        .form-input { width: 100%; padding: 0.75rem 1rem; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14); background: #060911; color: #f8fafc; font-family: inherit; outline: none; }
+
+        /* NAV */
+        nav { position: sticky; top: 0; z-index: 1000; background: var(--glass); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-color); padding: 0.85rem 5%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 900; background: linear-gradient(135deg, #3b82f6, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        .nav-links { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+        .user-pill { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); padding: 0.3rem 0.78rem; border-radius: 99px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-btn, .icon-btn { background: none; border: none; color: var(--text-secondary); font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; padding: 0.45rem 0.75rem; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-btn:hover, .nav-btn.active { color: var(--text-primary); background: var(--bg-card-hover); }
+        .icon-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.45rem 0.68rem; }
+
+        .container { max-width: 1290px; margin: 0 auto; padding: 2rem 5%; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .hero { text-align: center; padding: 2rem 1rem 1.4rem; }
+        .hero h1 { font-size: clamp(1.85rem, 4vw, 3rem); font-weight: 900; margin-bottom: 0.6rem; }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6, #8b5cf6, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .btn { padding: 0.72rem 1.45rem; border-radius: 11px; font-family: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.6); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; }
+        .btn-success { background: #10b981; color: #fff; }
+        .btn-gold { background: linear-gradient(135deg, #d4af37, #b45309); color: #fff; }
+        .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); }
+
+        .progress-banner { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.15rem 1.5rem; margin-bottom: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .progress-track { height: 10px; background: var(--bg-main); border-radius: 10px; overflow: hidden; margin-top: 6px; min-width: 220px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #3b82f6, #d4af37); transition: width 0.35s ease; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 1.25rem; }
+        .course-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 1.5rem; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+        .course-card:hover { transform: translateY(-4px); border-color: var(--accent-primary); }
+        .card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem; }
+
+        .stage-tabs { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+        .stage-tab { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.6rem 1.1rem; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 0.87rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+        .stage-tab.active { background: rgba(59,130,246,0.16); border-color: #3b82f6; color: #60a5fa; }
+        .stage-tab.completed { border-color: #10b981; color: #10b981; }
+
+        .stage-banner { background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(16,185,129,0.12)); border: 1px solid rgba(212,175,55,0.45); border-radius: 14px; padding: 1rem 1.35rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+
+        .lesson-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
+        @media (max-width: 850px) { .lesson-layout { grid-template-columns: 1fr; } }
+        .sidebar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.05rem; height: fit-content; position: sticky; top: 86px; }
+        .lesson-item { padding: 0.72rem 0.9rem; border-radius: 10px; cursor: pointer; margin-bottom: 0.35rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem; color: var(--text-secondary); }
+        .lesson-item:hover:not(.locked) { background: var(--bg-card-hover); color: var(--text-primary); }
+        .lesson-item.active { background: rgba(59,130,246,0.16); color: #60a5fa; font-weight: 700; }
+        .lesson-item.project-item { border: 1px dashed rgba(212,175,55,0.45); color: #fbbf24; }
+        .lesson-item.locked { opacity: 0.45; cursor: not-allowed; }
+
+        .lesson-content-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 1.9rem; }
+        .bullets-box { margin-top: 0.9rem; padding: 0.95rem 1.2rem; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); }
+        .bullets-box ul { margin-right: 1.2rem; display: grid; gap: 0.35rem; color: var(--text-secondary); font-size: 0.93rem; }
+        .tip-box { margin-top: 0.9rem; padding: 0.85rem 1.1rem; border-radius: 12px; background: rgba(59,130,246,0.1); border-right: 4px solid #3b82f6; font-size: 0.9rem; }
+        .project-box { margin-top: 1.1rem; padding: 1.2rem; border-radius: 14px; background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.35); }
+        .req-list { list-style: none; margin: 0.7rem 0 0.3rem; display: grid; gap: 0.5rem; }
+        .req-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.93rem; }
+
+        .code-wrapper { position: relative; margin: 1.05rem 0; }
+        .code-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+        .mini-btn { background: rgba(255,255,255,0.14); color: #e2e8f0; border: none; padding: 0.28rem 0.65rem; border-radius: 7px; font-family: inherit; font-size: 0.76rem; cursor: pointer; }
+        .code-block { background: #05080f; color: #e2e8f0; font-family: 'Fira Code', monospace; padding: 1.15rem; border-radius: 12px; direction: ltr; text-align: left; overflow-x: auto; border: 1px solid rgba(255,255,255,0.1); font-size: 0.86rem; }
+
+        .quiz-box { margin-top: 1.4rem; padding: 1.25rem; background: var(--bg-main); border-radius: 14px; border: 1px solid var(--border-color); }
+        .quiz-option { display: block; width: 100%; text-align: start; padding: 0.7rem 0.95rem; margin-top: 0.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-family: inherit; cursor: pointer; }
+        .quiz-option.correct { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; }
+        .quiz-option.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #f87171; }
+
+        .playground-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; min-height: 450px; }
+        @media (max-width: 850px) { .playground-grid { grid-template-columns: 1fr; } }
+        .editor-box, .preview-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+        .box-header { padding: 0.7rem 1.1rem; background: var(--bg-card-hover); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem; }
+        textarea#codeInput { flex: 1; width: 100%; background: #05080f; color: #38bdf8; border: none; padding: 1.1rem; font-family: 'Fira Code', monospace; font-size: 0.9rem; resize: none; direction: ltr; text-align: left; outline: none; min-height: 370px; }
+        iframe#livePreview { flex: 1; width: 100%; border: none; background: white; min-height: 370px; }
+
+        /* CERTIFICATE */
+        .cert-wrapper { direction: ltr; text-align: center; }
+        .cert-controls { direction: rtl; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem 1.25rem; margin-bottom: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; justify-content: space-between; }
+        .cert-card { background: radial-gradient(circle at 50% 0%, #1a243b 0%, #090e1a 68%, #05080f 100%); border: 6px double #d4af37; border-radius: 16px; padding: 1.25rem; max-width: 960px; margin: 0 auto; color: #f8fafc; box-shadow: 0 35px 80px -15px rgba(0,0,0,0.85); }
+        .cert-frame { border: 1.5px solid rgba(212,175,55,0.65); border-radius: 10px; padding: 2.8rem 2.4rem; position: relative; }
+        .corner { position: absolute; width: 30px; height: 30px; border-color: #d4af37; border-style: solid; }
+        .c-tl { top: 10px; left: 10px; border-width: 3px 0 0 3px; }
+        .c-tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; }
+        .c-bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; }
+        .c-br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; }
+        .cert-title { font-family: 'Cinzel', serif; font-size: clamp(2rem, 4.4vw, 3rem); color: #d4af37; letter-spacing: 3px; font-weight: 800; margin-top: 0.4rem; }
+        .cert-student { font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: #38bdf8; border-bottom: 2px solid #d4af37; display: inline-block; padding: 0 2.5rem 0.25rem; margin: 1rem 0; font-weight: 700; }
+        .cert-footer { margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(212,175,55,0.3); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.4rem; }
+        .cert-sig-script { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: #f8fafc; border-bottom: 1.5px solid #d4af37; padding: 0 0.8rem 0.2rem; margin-bottom: 0.35rem; }
+        .seal-badge { width: 90px; height: 90px; border-radius: 50%; border: 2px dashed #d4af37; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #d4af37; font-size: 0.68rem; font-weight: 800; background: rgba(212,175,55,0.1); }
+
+        @media print {
+            nav, .no-print, #login-screen { display: none !important; }
+            body { background: white !important; }
+            .cert-card { background: white !important; color: #0f172a !important; border-color: #b45309 !important; box-shadow: none !important; }
+            .cert-student, .cert-sig-script { color: #0f172a !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-banner"><i data-lucide="code-2"></i> CodeVerse Academy</div>
+            <div class="login-body">
+                <h2>تسجيل الدخول 🚀</h2>
+                <p style="color:#94a3b8; font-size:0.9rem; margin:0.3rem 0 1.2rem;">اكتب اسمك ورقم الهاتف؛ وسيتحول اسمك بدقة إلى الإنجليزية على الشهادة.</p>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="login-name">الاسم الكامل</label>
+                        <input type="text" id="login-name" class="form-input" placeholder="مثال: عمار محمد صبحي" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-phone">رقم الهاتف</label>
+                        <input type="tel" id="login-phone" class="form-input" placeholder="مثال: 01012345678" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">دخول إلى المنصة</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo" onclick="switchView('home')"><i data-lucide="code-2"></i> CodeVerse Academy</div>
+        <div class="nav-links">
+            <span class="user-pill"><i data-lucide="user" style="width:14px;"></i> <span id="nav-user-name">Student</span></span>
+            <button class="nav-btn active" onclick="switchView('home')" id="nav-home">الرئيسية</button>
+            <button class="nav-btn" onclick="switchView('playground')" id="nav-playground">مختبر الأكواد</button>
+            <button class="nav-btn" onclick="openCertificatesHub()" id="nav-certificate">شهاداتي</button>
+            <button class="icon-btn" onclick="toggleTheme()"><i data-lucide="sun" id="theme-icon" style="width:17px;"></i></button>
+            <button class="icon-btn" onclick="logout()" title="خروج"><i data-lucide="log-out" style="width:17px;"></i></button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="view-home" class="view active">
+            <div class="hero">
+                <h1>تعلّم <span class="gradient-text">Python • HTML5 • JavaScript • ML</span> بالتدرج الحقيقي</h1>
+                <p style="color:var(--text-secondary); max-width:740px; margin:0 auto;">لن يُفتح لك زر <strong>«التالي»</strong> إلا بعد حل اختبار الدرس بشكل صحيح أو إنهاء متطلبات المشروع النهائي للمرحلة.</p>
+            </div>
+            <div class="progress-banner">
+                <div>
+                    <h3>تقدمك الإجمالي</h3>
+                    <span style="color:var(--text-secondary); font-size:0.9rem;" id="progress-text">0%</span>
+                </div>
+                <div style="flex:1; min-width:220px;"><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+                <button class="btn btn-secondary" onclick="resetProgress()" style="padding:0.45rem 0.9rem; font-size:0.85rem;">إعادة تعيين</button>
+            </div>
+            <div class="grid" id="courses-grid"></div>
+        </div>
+
+        <div id="view-course" class="view">
+            <button class="btn btn-secondary" onclick="switchView('home')" style="margin-bottom:1rem;">← العودة للمسارات</button>
+            <h2 id="course-header-title" style="font-size:1.7rem; margin-bottom:0.65rem;"></h2>
+            <div class="stage-tabs" id="stage-tabs"></div>
+            <div id="stage-cert-banner"></div>
+            <div class="lesson-layout">
+                <div class="sidebar">
+                    <h3 id="sidebar-stage-title" style="margin-bottom:0.75rem; padding-bottom:0.55rem; border-bottom:1px solid var(--border-color);"></h3>
+                    <div id="sidebar-lessons"></div>
+                </div>
+                <div class="lesson-content-box" id="lesson-display"></div>
+            </div>
+        </div>
+
+        <div id="view-playground" class="view">
+            <div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <h2>مختبر الأكواد المباشر (HTML / CSS / JS)</h2>
+                <button class="btn btn-primary" onclick="runCode()"><i data-lucide="play"></i> تشغيل الكود</button>
+            </div>
+            <div class="playground-grid">
+                <div class="editor-box">
+                    <div class="box-header"><span>Editor</span><span style="color:#38bdf8;">index.html</span></div>
+                    <textarea id="codeInput"></textarea>
+                </div>
+                <div class="preview-box">
+                    <div class="box-header"><span>Live Preview</span><span style="color:#10b981;">● Ready</span></div>
+                    <iframe id="livePreview"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-certificate" class="view">
+            <div class="no-print">
+                <h2 style="margin-bottom:0.4rem;">🏆 الشهادات الإنجليزية المعتمدة</h2>
+                <p style="color:var(--text-secondary); margin-bottom:1rem;">تُفتح الشهادة بعد إنهاء دروس المرحلة ومشروعها النهائي.</p>
+                <div class="grid" id="earned-certs-grid" style="margin-bottom:1.4rem;"></div>
+            </div>
+            <div id="cert-preview-area" class="cert-wrapper" style="display:none;">
+                <div class="cert-controls no-print">
+                    <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; flex:1;">
+                        <label style="font-weight:700;">الاسم على الشهادة (EN):</label>
+                        <input type="text" id="cert-name-override" class="form-input" style="max-width:300px;" oninput="syncCertNameOverride()">
+                    </div>
+                    <button class="btn btn-success" onclick="window.print()"><i data-lucide="printer"></i> طباعة / حفظ PDF</button>
+                </div>
+                <div class="cert-card">
+                    <div class="cert-frame">
+                        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+                        <p style="color:#cbd5e1; letter-spacing:4px; font-weight:700; font-size:0.85rem;">GLOBAL COMPUTER SCIENCE & AI ACADEMY</p>
+                        <h1 class="cert-title">Certificate of Excellence</h1>
+                        <p style="color:#cbd5e1; margin-top:0.8rem;">This certifies that</p>
+                        <div class="cert-student" id="cert-student-name">Student</div>
+                        <p style="color:#cbd5e1; max-width:650px; margin:0.4rem auto 0.9rem;">has successfully completed all lessons, assessments, and the final capstone project for</p>
+                        <h3 id="cert-stage-name" style="color:#10b981; font-size:1.4rem; font-family:'Cinzel',serif;"></h3>
+                        <p style="color:#94a3b8; font-size:0.9rem;" id="cert-date"></p>
+                        <div class="cert-footer">
+                            <div><div class="cert-sig-script">Ammar Mohamed Sobhy</div><div style="color:#94a3b8; font-size:0.82rem;">Founder & Lead Instructor</div></div>
+                            <div class="seal-badge"><span>OFFICIAL</span><span>VERIFIED</span><span>2026</span></div>
+                            <div><div style="font-family:'Cinzel',serif; color:#d4af37; font-weight:800; font-size:1.1rem; border-bottom:1.5px solid #d4af37; padding-bottom:0.35rem; margin-bottom:0.3rem;">CodeVerse Academy</div><div style="color:#94a3b8; font-size:0.82rem;" id="cert-id"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ARABIC_NAME_DICT = {
+            "محمد": "Mohamed", "محمود": "Mahmoud", "احمد": "Ahmed", "أحمد": "Ahmed",
+            "مصطفي": "Mostafa", "مصطفى": "Mostafa", "علي": "Ali", "عمر": "Omar",
+            "عمار": "Ammar", "يوسف": "Youssef", "ابراهيم": "Ibrahim", "إبراهيم": "Ibrahim",
+            "حسن": "Hassan", "حسين": "Hussein", "خالد": "Khaled", "صبحي": "Sobhy",
+            "ساره": "Sara", "سارة": "Sara", "مريم": "Maryam", "نور": "Nour"
+        };
+
+        function transliterate(input) {
+            const t = (input || "").trim();
+            if (!t) return "Student";
+            if (/^[A-Za-z\s.'-]+$/.test(t)) return t.replace(/\b\w+/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+            const map = { 'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a','و':'w','ى':'a','ي':'y' };
+            return t.split(/\s+/).map(w => ARABIC_NAME_DICT[w] || [...w].map(c => map[c] ?? c).join('')).map(x => x ? x[0].toUpperCase() + x.slice(1) : '').join(' ').trim() || "Student";
+        }
+
+        const defaultPlayground = `<!DOCTYPE html><html dir="rtl"><head><style>body{font-family:Arial;background:#0f172a;color:#f8fafc;text-align:center;padding:50px;}button{background:#3b82f6;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;}</style></head><body><h2>CodeVerse Live Lab</h2><p>جرّب HTML وCSS وJS هنا.</p><button onclick="alert('أحسنت!')">اختبار JS</button></body></html>`;
+
+        const courses = [
+            {
+                id: 'python', title: 'لغة بايثون (Python)', desc: '4 مراحل متكاملة: الأساسيات، التحكم، الهياكل والدوال، والملفات وOOP والمكتبات.', icon: 'terminal', color: '#10b981', bg: 'rgba(16,185,129,0.15)',
+                stages: [
+                    {
+                        id: 'py-s1', title: 'المرحلة 1: الأساسيات والأنواع',
+                        lessons: [
+                            { id: 'py1-1', title: '1. المتغيرات والأنواع وf-strings', content: 'بايثون لغة ديناميكية الأنواع تدعم <code>int</code> و<code>float</code> و<code>str</code> و<code>bool</code>.', bullets: ['type(x) لفحص نوع البيانات', 'f-strings أسرع وأوضح لدمج النصوص'], tip: 'استخدم f"Age: {age}" لتفادي TypeError.', code: `name = "Ammar"\nage = 13\nprint(f"{name} - {age}")`, quiz: { q: 'أفضل طريقة لدمج متغير داخل نص؟', options: ['f-strings', 'var+', 'echo'], answer: 0 } },
+                            { id: 'py1-2', title: '2. المدخلات والعمليات الحسابية', content: 'دالة <code>input()</code> تُرجع نصاً، لذا حوّلها قبل الحساب. تعرّف على <code>/</code> و<code>//</code> و<code>%</code> و<code>**</code>.', bullets: ['// للقسمة الصحيحة', '% لباقي القسمة', '** للأس'], tip: 'استخدم round(x, 2) لتقريب الكسور.', code: `a, b = 17, 5\nprint(a // b, a % b, 2 ** 5)`, quiz: { q: 'ما ناتج 2 ** 5؟', options: ['10', '32', '25'], answer: 1 } }
+                        ],
+                        project: { id: 'proj-py-s1', title: 'مشروع 1: آلة حاسبة ومحوّل حرارة', desc: 'ابنِ دالة حسابية تدعم 4 عمليات وتحمي من القسمة على صفر.', reqs: ['إنشاء دالة calc(a, b, op)', 'حماية القسمة على صفر', 'تحويل الحرارة من مئوي إلى فهرنهايت'], starter: `def calc(a, b, op):\n    if op == "+": return a + b\n    if op == "-": return a - b\n    if op == "*": return a * b\n    if op == "/": return None if b == 0 else a / b\nprint(calc(20, 4, "/"))` }
+                    },
+                    {
+                        id: 'py-s2', title: 'المرحلة 2: الشروط والحلقات',
+                        lessons: [
+                            { id: 'py2-1', title: '1. if / elif / else والمنطق', content: 'المسافات البادئة (4 مسافات) تحدد نطاق الكود داخل الشروط والحلقات.', bullets: ['and / or / not لدمج الشروط', 'in لفحص وجود عنصر'], tip: 'رتّب شروط التقدير تنازلياً.', code: `score = 92\nprint("A" if score >= 90 else "B")`, quiz: { q: 'ما فائدة المسافات البادئة في بايثون؟', options: ['تحديد كتلة الكود', 'تلوين النص', 'تسريع الجهاز'], answer: 0 } },
+                            { id: 'py2-2', title: '2. for, while, enumerate, zip', content: 'استخدم <code>enumerate()</code> للفهرس والقيمة و<code>zip()</code> لدمج قائمتين.', bullets: ['break للخروج', 'continue لتخطي الدورة'], tip: 'حدّث الشرط في while لتفادي الحلقة اللانهائية.', code: `for i, n in enumerate(["Ali", "Sara"], 1):\n    print(i, n)`, quiz: { q: 'ماذا تُرجع enumerate()؟', options: ['الفهرس والقيمة', 'النوع فقط', 'المجموع'], answer: 0 } }
+                        ],
+                        project: { id: 'proj-py-s2', title: 'مشروع 2: محلل درجات الطلاب', desc: 'صفّ الدرجات خارج [0, 100] واحسب المتوسط.', reqs: ['استبعاد القيم غير الصالحة', 'حساب المتوسط', 'طباعة أعلى وأقل درجة'], starter: `raw = [98, -5, 76, 120, 88]\nvalid = [x for x in raw if 0 <= x <= 100]\nprint(sum(valid)/len(valid))` }
+                    },
+                    {
+                        id: 'py-s3', title: 'المرحلة 3: الهياكل والدوال',
+                        lessons: [
+                            { id: 'py3-1', title: '1. Lists, Sets, Tuples, Dicts', content: 'المجموعات <code>set</code> تمنع التكرار، والقواميس <code>dict</code> تخزن أزواج key:value.', bullets: ['tuple غير قابلة للتعديل', 'dict.get(k, default) لتجنب KeyError'], tip: 'استخدم list comprehension للكود الواضح.', code: `print(set(["py", "js", "py"]))`, quiz: { q: 'أي بنية تمنع التكرار تلقائياً؟', options: ['set', 'list', 'dict'], answer: 0 } },
+                            { id: 'py3-2', title: '2. الدوال و*args وtry/except', content: 'تُنظّم الدوال الكود ويعالج <code>try/except</code> أخطاء التشغيل.', bullets: ['*args لعدد متغير من الوسائط', 'التقط أخطاء محددة'], tip: 'تجنب except الفارغة.', code: `def avg(*n): return sum(n)/len(n) if n else 0\nprint(avg(80, 90, 100))`, quiz: { q: 'ما وظيفة *args؟', options: ['استقبال وسائط متغيرة العدد', 'حذف الدالة', 'إنشاء ملف'], answer: 0 } }
+                        ],
+                        project: { id: 'proj-py-s3', title: 'مشروع 3: مدير مهام ذكي', desc: 'أضف مهاماً وعلّمها كمكتملة بأمان.', reqs: ['قائمة قواميس للمهام', 'دالة mark_done', 'التعامل مع ID غير موجود'], starter: `tasks = []\ndef add(t): tasks.append({"id": len(tasks)+1, "t": t, "done": False})\nadd("Learn Python"); print(tasks)` }
+                    },
+                    {
+                        id: 'py-s4', title: 'المرحلة 4: الملفات وOOP والمكتبات',
+                        lessons: [
+                            { id: 'py4-1', title: '1. الملفات وJSON والـ OOP', content: 'استخدم <code>with open(..., encoding="utf-8")</code> وكلاسات بايثون مع الوراثة.', bullets: ['json.dumps/loads للتحويل', 'super() لاستدعاء الكلاس الأب'], tip: 'حدد utf-8 دائماً للنصوص العربية.', code: `class Student:\n    def __init__(self, name): self.name = name\nprint(Student("Mohamed").name)`, quiz: { q: 'ما فائدة with open(...)؟', options: ['إغلاق الملف تلقائياً', 'ضغط الملف', 'تسريع المعالج'], answer: 0 } },
+                            { id: 'py4-2', title: '2. venv, requests, pytest', content: 'اعزل مكتبات المشروع بـ <code>venv</code> واجلب APIs عبر <code>requests</code>.', bullets: ['pip freeze > requirements.txt', 'تحقق من status_code'], tip: 'اختبر الدوال الأساسية بـ pytest.', code: `# python -m venv .venv\n# pip install requests pytest`, quiz: { q: 'ما فائدة البيئة الافتراضية venv؟', options: ['عزل مكتبات كل مشروع', 'زيادة RAM', 'ترجمة HTML'], answer: 0 } }
+                        ],
+                        project: { id: 'proj-py-s4', title: 'مشروع 4: نظام تسجيل دورات بـ OOP', desc: 'ابنِ كلاسات لإدارة الطلاب وتقدمهم.', reqs: ['كلاس CourseSystem', 'دالة enroll', 'تتبع نسبة الإنجاز'], starter: `class CourseSystem:\n    def __init__(self): self.data = {}\n    def enroll(self, s, c): self.data.setdefault(s, {})[c] = 0` }
+                    }
+                ]
+            },
+            {
+                id: 'html', title: 'تطوير الويب (HTML5)', desc: '3 مراحل: البنية الدلالية، النماذج والوسائط، وSEO وARIA.', icon: 'layout', color: '#f97316', bg: 'rgba(249,115,22,0.15)',
+                stages: [
+                    {
+                        id: 'h-s1', title: 'المرحلة 1: البنية الدلالية',
+                        lessons: [{ id: 'h1-1', title: '1. header, nav, main, article', content: 'الوسوم الدلالية ترفع SEO وتسهّل الوصولية.', bullets: ['h1 واحد رئيسي', 'استخدم button للأفعال'], tip: 'alt واضح لكل صورة.', code: `<main><article><h1>CodeVerse</h1></article></main>`, quiz: { q: 'فائدة الوسوم الدلالية؟', options: ['SEO والوصولية', 'تشفير SQL', 'تشغيل Python'], answer: 0 } }],
+                        project: { id: 'proj-h-s1', title: 'مشروع 1: صفحة مطوّر دلالية', desc: 'أنشئ صفحة سيرة شخصية دلالية.', reqs: ['header وmain وfooter', 'عنوان h1', 'قائمة مهارات'], starter: `<!DOCTYPE html><html dir="rtl"><body><header><h1>المطور</h1></header><main><ul><li>HTML5</li></ul></main></body></html>` }
+                    },
+                    {
+                        id: 'h-s2', title: 'المرحلة 2: النماذج والوسائط',
+                        lessons: [{ id: 'h2-1', title: '1. النماذج والتحقق الأصلي', content: 'استخدم <code>required</code> و<code>type="email"</code>.', bullets: ['label مرتبط بـ for/id', 'video controls'], tip: 'تحقق السيرفر أساسي للأمان.', code: `<form><input type="email" required></form>`, quiz: { q: 'خاصية إلزام الحقل؟', options: ['required', 'hidden', 'muted'], answer: 0 } }],
+                        project: { id: 'proj-h-s2', title: 'مشروع 2: نموذج تسجيل تفاعلي', desc: 'صمّم نموذج تسجيل مع تحقق.', reqs: ['حقل بريد', 'خاصية required', 'زر إرسال'], starter: `<form><input type="email" required><button>إرسال</button></form>` }
+                    },
+                    {
+                        id: 'h-s3', title: 'المرحلة 3: SEO وARIA',
+                        lessons: [{ id: 'h3-1', title: '1. meta tags وaria-label', content: 'وسوم <code>meta</code> تحسّن التجاوب والظهور في محركات البحث.', bullets: ['meta viewport للتجاوب', 'meta description للوصف'], tip: 'لا تستخدم ARIA إلا عند الحاجة.', code: `<meta name="viewport" content="width=device-width,initial-scale=1">`, quiz: { q: 'وسم التجاوب على الموبايل؟', options: ['meta viewport', 'meta author', 'br'], answer: 0 } }],
+                        project: { id: 'proj-h-s3', title: 'مشروع 3: صفحة هبوط SEO', desc: 'اكتب صفحة كاملة مع meta description وviewport.', reqs: ['meta viewport', 'meta description', 'aria-label'], starter: `<meta name="description" content="CodeVerse">` }
+                    }
+                ]
+            },
+            {
+                id: 'javascript', title: 'لغة جافاسكربت (JavaScript)', desc: '3 مراحل: ES6+، المصفوفات وDOM، وAsync/Fetch.', icon: 'zap', color: '#eab308', bg: 'rgba(234,179,8,0.15)',
+                stages: [
+                    {
+                        id: 'js-s1', title: 'المرحلة 1: أساسيات ES6+',
+                        lessons: [{ id: 'js1-1', title: '1. let, const وArrow Functions', content: 'استخدم <code>const</code> افتراضياً و<code>let</code> عند إعادة الإسناد.', bullets: ['=== للمقارنة الصارمة', 'Template Literals بـ backticks'], tip: 'تجنب var.', code: `const hi = n => \`Hi \${n}\`;\nconsole.log(hi("Ammar"));`, quiz: { q: 'مقارنة تتحقق من القيمة والنوع معاً؟', options: ['===', '==', '='], answer: 0 } }],
+                        project: { id: 'proj-js-s1', title: 'مشروع 1: حاسبة خصم ES6', desc: 'دالة تحسب السعر بعد الخصم.', reqs: ['Arrow Function', 'نسبة خصم افتراضية', 'تقريب لرقمين عشريين'], starter: `const calcPrice = (p, d=0.1) => (p*(1-d)).toFixed(2);` }
+                    },
+                    {
+                        id: 'js-s2', title: 'المرحلة 2: المصفوفات والـ DOM',
+                        lessons: [{ id: 'js2-1', title: '1. map, filter وDOM Events', content: 'تتيح دوال المصفوفات معالجة نظيفة، و<code>addEventListener</code> يربط الأحداث.', bullets: ['map للتحويل', 'filter للتصفية'], tip: 'استخدم textContent لمنع XSS.', code: `[1,2,3,4].filter(n => n%2===0);`, quiz: { q: 'دالة تُرجع مصفوفة مفلترة؟', options: ['filter', 'map', 'push'], answer: 0 } }],
+                        project: { id: 'proj-js-s2', title: 'مشروع 2: عدّاد تفاعلي مع DOM', desc: 'ابنِ عداداً يزيد عند الضغط.', reqs: ['getElementById', 'onclick / addEventListener', 'تحديث textContent'], starter: `let n=0; btn.onclick=()=>val.textContent=++n;` }
+                    },
+                    {
+                        id: 'js-s3', title: 'المرحلة 3: Promises وAsync/Await',
+                        lessons: [{ id: 'js3-1', title: '1. async / await وFetch', content: 'لجلب البيانات من APIs بدون تجميد المتصفح استخدم <code>async/await</code>.', bullets: ['تحقق من res.ok', 'استخدم try/catch'], tip: 'Promise.all للطلبات المتوازية.', code: `async function get(u){ const r = await fetch(u); return r.ok ? r.json() : null; }`, quiz: { q: 'ما الذي نتحقق منه بعد fetch؟', options: ['res.ok', 'res.length', 'res.css'], answer: 0 } }],
+                        project: { id: 'proj-js-s3', title: 'مشروع 3: عميل API آمن', desc: 'اكتب دالة تجلب JSON وتعالج الأخطاء.', reqs: ['async/await', 'try/catch', 'فحص res.ok'], starter: `const safeGet = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } };` }
+                    }
+                ]
+            },
+            {
+                id: 'ml', title: 'تعلم الآلة (ML)', desc: '3 مراحل: البيانات، النمذجة، والتقييم وOverfitting.', icon: 'brain-circuit', color: '#8b5cf6', bg: 'rgba(139,92,246,0.15)',
+                stages: [
+                    {
+                        id: 'ml-s1', title: 'المرحلة 1: خط أنابيب البيانات',
+                        lessons: [{ id: 'm1-1', title: '1. Train / Test Split', content: 'افصل بيانات الاختبار قبل أي تحجيم لتجنب Data Leakage.', bullets: ['random_state للتكرارية', 'افصل X عن y'], tip: 'استخدم Pipeline في scikit-learn.', code: `train_test_split(X, y, test_size=0.2, random_state=42)`, quiz: { q: 'خطر Data Leakage؟', options: ['تضخيم الدقة وهمياً', 'حذف الملفات', 'تعطيل GPU'], answer: 0 } }],
+                        project: { id: 'proj-ml-s1', title: 'مشروع 1: تقسيم بيانات آمن', desc: 'قسّم البيانات بنسبة 80/20.', reqs: ['تعريف X وy', 'test_size=0.2', 'تثبيت random_state'], starter: `from sklearn.model_selection import train_test_split` }
+                    },
+                    {
+                        id: 'ml-s2', title: 'المرحلة 2: النمذجة',
+                        lessons: [{ id: 'm2-1', title: '1. Linear vs Logistic Regression', content: 'Linear للتنبؤ بالأرقام وLogistic للتصنيف.', bullets: ['fit() للتدريب', 'predict() للتنبؤ'], tip: 'ابدأ بـ Baseline بسيط.', code: `LinearRegression().fit(X, y)`, quiz: { q: 'نموذج للتصنيف؟', options: ['Logistic Regression', 'Linear Regression', 'PCA'], answer: 0 } }],
+                        project: { id: 'proj-ml-s2', title: 'مشروع 2: نموذج تنبؤ بالأسعار', desc: 'درّب النموذج وتنبأ بقيمة جديدة.', reqs: ['fit على بيانات التدريب', 'predict على عينة جديدة', 'طباعة التنبؤ'], starter: `from sklearn.linear_model import LinearRegression` }
+                    },
+                    {
+                        id: 'ml-s3', title: 'المرحلة 3: التقييم وOverfitting',
+                        lessons: [{ id: 'm3-1', title: '1. F1 & Overfitting', content: 'راقب Precision وRecall وF1 مع البيانات غير المتوازنة.', bullets: ['Cross-Validation لتقييم أدق', 'Regularization لتحسين التعميم'], tip: 'لا تعتمد على Accuracy وحدها.', code: `f1_score(y_true, y_pred)`, quiz: { q: 'علامة Overfitting؟', options: ['تدريب مرتفع واختبار منخفض', 'تساوي الدقتين', 'لا يوجد'], answer: 0 } }],
+                        project: { id: 'proj-ml-s3', title: 'مشروع 3: تقرير تقييم نموذج', desc: 'احسب Accuracy وF1.', reqs: ['y_true وy_pred', 'حساب Accuracy', 'حساب F1'], starter: `from sklearn.metrics import accuracy_score, f1_score` }
+                    }
+                ]
+            }
+        ];
+
+        let user = JSON.parse(localStorage.getItem('cv_user_v7') || 'null');
+        let completed = JSON.parse(localStorage.getItem('cv_comp_v7') || '[]');
+        let currentCourse = null, currentStageIdx = 0, currentItemIdx = 0;
+
+        function init() {
+            document.getElementById('codeInput').value = defaultPlayground;
+            if (user?.name) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('nav-user-name').innerText = user.name;
+            }
+            renderCourses(); updateProgress(); runCode();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const raw = document.getElementById('login-name').value.trim();
+            user = { name: raw, enName: transliterate(raw), phone: document.getElementById('login-phone').value.trim() };
+            localStorage.setItem('cv_user_v7', JSON.stringify(user));
+            document.getElementById('nav-user-name').innerText = user.name;
+            document.getElementById('login-screen').style.display = 'none';
+        }
+
+        function logout() { localStorage.removeItem('cv_user_v7'); user = null; document.getElementById('login-screen').style.display = 'flex'; }
+        function stageItems(s) { return [...s.lessons.map(l => ({ ...l, isProject: false })), { ...s.project, isProject: true }]; }
+        function isStageDone(s) { return stageItems(s).every(i => completed.includes(i.id)); }
+
+        function renderCourses() {
+            document.getElementById('courses-grid').innerHTML = courses.map(c => {
+                const total = c.stages.reduce((a, s) => a + stageItems(s).length, 0);
+                const done = c.stages.reduce((a, s) => a + stageItems(s).filter(i => completed.includes(i.id)).length, 0);
+                return `<div class="course-card" onclick="openCourse('${c.id}')">
+                    <div>
+                        <div class="card-icon" style="background:${c.bg}; color:${c.color};"><i data-lucide="${c.icon}"></i></div>
+                        <h3>${c.title}</h3>
+                        <p style="color:var(--text-secondary); font-size:0.9rem; margin:0.4rem 0 1rem;">${c.desc}</p>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border-color); padding-top:0.8rem; font-size:0.85rem; color:var(--text-secondary);">
+                        <span>${c.stages.length} مراحل • ${c.stages.length} مشاريع</span>
+                        <strong style="color:${done === total ? '#10b981' : 'inherit'};">${done}/${total}</strong>
+                    </div>
+                </div>`;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchView(name) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`view-${name}`).classList.add('active');
+            const btn = document.getElementById(`nav-${name}`);
+            if (btn) btn.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openCourse(id) {
+            currentCourse = courses.find(c => c.id === id);
+            currentStageIdx = 0; currentItemIdx = 0;
+            document.getElementById('course-header-title').innerText = currentCourse.title;
+            renderStageView(); switchView('course');
+        }
+
+        function renderStageView() {
+            const stage = currentCourse.stages[currentStageIdx];
+            document.getElementById('stage-tabs').innerHTML = currentCourse.stages.map((s, idx) => {
+                const done = isStageDone(s);
+                return `<button class="stage-tab ${idx === currentStageIdx ? 'active' : ''} ${done ? 'completed' : ''}" onclick="currentStageIdx=${idx};currentItemIdx=0;renderStageView();">
+                    ${done ? '<i data-lucide="award" style="width:15px;"></i>' : '<i data-lucide="layers" style="width:15px;"></i>'} ${s.title}
+                </button>`;
+            }).join('');
+
+            document.getElementById('stage-cert-banner').innerHTML = isStageDone(stage) ? `<div class="stage-banner">
+                <div><strong style="color:#d4af37;">🎉 أنهيت ${stage.title}!</strong></div>
+                <button class="btn btn-gold" onclick="showCertificate('${stage.id}')"><i data-lucide="award"></i> Get English Certificate</button>
+            </div>` : '';
+
+            const items = stageItems(stage);
+            document.getElementById('sidebar-stage-title').innerText = stage.title;
+            document.getElementById('sidebar-lessons').innerHTML = items.map((item, idx) => {
+                const done = completed.includes(item.id);
+                const unlocked = idx === 0 || completed.includes(items[idx - 1].id);
+                return `<div class="lesson-item ${item.isProject ? 'project-item' : ''} ${idx === currentItemIdx ? 'active' : ''} ${!unlocked ? 'locked' : ''}" onclick="${unlocked ? `currentItemIdx=${idx};renderStageView();` : ''}">
+                    <span>${item.isProject ? '🛠️ ' : ''}${item.title}</span>
+                    ${done ? '<i data-lucide="check-circle" style="color:#10b981;width:16px;"></i>' : (!unlocked ? '<i data-lucide="lock" style="width:14px;"></i>' : '')}
+                </div>`;
+            }).join('');
+
+            renderItem(items[currentItemIdx]);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderItem(item) {
+            const done = completed.includes(item.id);
+            const stage = currentCourse.stages[currentStageIdx];
+            const items = stageItems(stage);
+            const isLastInStage = currentItemIdx === items.length - 1;
+            const esc = (item.isProject ? item.starter : item.code).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            let body = `<h2 style="margin-bottom:0.5rem;">${item.isProject ? '🛠️ ' : ''}${item.title}</h2>
+                <p style="color:var(--text-secondary);">${item.isProject ? item.desc : item.content}</p>`;
+
+            if (!item.isProject) {
+                body += `<div class="bullets-box"><ul>${item.bullets.map(b => `<li>${b}</li>`).join('')}</ul></div>
+                    <div class="tip-box">💡 <strong>ملاحظة:</strong> ${item.tip}</div>`;
+            } else {
+                body += `<div class="project-box"><strong style="color:#fbbf24;">علّم على جميع المتطلبات لفتح زر «التالي»:</strong>
+                    <ul class="req-list">${item.reqs.map(r => `<li><label><input type="checkbox" class="proj-req" ${done ? 'checked' : ''} onchange="checkProjectReqs('${item.id}')"> ${r}</label></li>`).join('')}</ul></div>`;
+            }
+
+            body += `<div class="code-wrapper">
+                <div class="code-actions"><button class="mini-btn" onclick="copyCode(this)">نسخ</button><button class="mini-btn" onclick="sendToLab()">فتح في المختبر</button></div>
+                <div class="code-block"><pre id="active-code">${esc}</pre></div>
+            </div>`;
+
+            if (!item.isProject && item.quiz) {
+                body += `<div class="quiz-box"><h4 style="margin-bottom:0.5rem;">🧠 ${item.quiz.q}</h4>
+                    ${item.quiz.options.map((opt, idx) => `<button class="quiz-option ${done && idx === item.quiz.answer ? 'correct' : ''}" onclick="checkQuiz(this, ${idx}, ${item.quiz.answer}, '${item.id}')">${opt}</button>`).join('')}
+                    <div id="quiz-feedback" style="margin-top:0.7rem;font-weight:700;color:${done ? '#10b981' : 'inherit'};">${done ? 'تم الاجتياز! يمكنك الضغط على التالي.' : ''}</div></div>`;
+            }
+
+            const nextLabel = isLastInStage ? 'التالي (عرض الشهادة / المرحلة القادمة) ←' : 'التالي ←';
+            body += `<div style="margin-top:1.5rem; display:flex; justify-content:flex-end;">
+                <button id="next-btn" class="btn ${done ? 'btn-primary' : 'btn-secondary'}" ${done ? '' : 'disabled'} onclick="goNext()">${nextLabel}</button>
+            </div>`;
+
+            document.getElementById('lesson-display').innerHTML = body;
+        }
+
+        function checkQuiz(btn, idx, ans, id) {
+            const fb = document.getElementById('quiz-feedback');
+            if (idx === ans) {
+                document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('wrong'));
+                btn.classList.add('correct');
+                fb.style.color = '#10b981';
+                fb.innerText = 'إجابة صحيحة! تم فتح زر «التالي» 👏';
+                if (!completed.includes(id)) { completed.push(id); saveProgress(); }
+                const nb = document.getElementById('next-btn');
+                nb.disabled = false; nb.className = 'btn btn-primary';
+            } else {
+                btn.classList.add('wrong');
+                fb.style.color = '#ef4444';
+                fb.innerText = 'إجابة غير صحيحة، حاول مرة أخرى.';
+            }
+        }
+
+        function checkProjectReqs(id) {
+            const checks = [...document.querySelectorAll('.proj-req')];
+            const allChecked = checks.every(c => c.checked);
+            const nb = document.getElementById('next-btn');
+            if (allChecked) {
+                if (!completed.includes(id)) { completed.push(id); saveProgress(); }
+                nb.disabled = false; nb.className = 'btn btn-gold';
+            } else {
+                nb.disabled = true; nb.className = 'btn btn-secondary';
+            }
+        }
+
+        function goNext() {
+            const stage = currentCourse.stages[currentStageIdx];
+            const items = stageItems(stage);
+            if (currentItemIdx < items.length - 1) {
+                currentItemIdx++;
+                renderStageView();
+            } else if (currentStageIdx < currentCourse.stages.length - 1) {
+                currentStageIdx++;
+                currentItemIdx = 0;
+                renderStageView();
+            } else {
+                showCertificate(stage.id);
+            }
+        }
+
+        function copyCode(btn) { navigator.clipboard.writeText(document.getElementById('active-code').innerText); btn.innerText = 'تم ✓'; setTimeout(() => btn.innerText = 'نسخ', 1200); }
+        function sendToLab() {
+            const raw = document.getElementById('active-code').innerText;
+            document.getElementById('codeInput').value = raw.includes('<') ? raw : `<pre style="font-family:monospace;padding:20px;">${raw}</pre>`;
+            runCode(); switchView('playground');
+        }
+        function saveProgress() { localStorage.setItem('cv_comp_v7', JSON.stringify(completed)); updateProgress(); renderCourses(); }
+        function updateProgress() {
+            const all = courses.flatMap(c => c.stages.flatMap(s => stageItems(s)));
+            const pct = Math.round((completed.length / all.length) * 100);
+            document.getElementById('progress-text').innerText = `أكملت ${completed.length} من ${all.length} (${pct}%)`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+        function resetProgress() { completed = []; saveProgress(); if (currentCourse) { currentStageIdx = 0; currentItemIdx = 0; renderStageView(); } }
+
+        function openCertificatesHub() {
+            const earned = courses.flatMap(c => c.stages.filter(s => isStageDone(s)));
+            const grid = document.getElementById('earned-certs-grid');
+            if (!earned.length) {
+                grid.innerHTML = `<div class="course-card" style="grid-column:1/-1;text-align:center;"><h3>لا توجد شهادات بعد</h3><p style="color:var(--text-secondary);">أكمل دروس المرحلة ومشروعها لفتح الشهادة.</p></div>`;
+                document.getElementById('cert-preview-area').style.display = 'none';
+            } else {
+                grid.innerHTML = earned.map(s => `<div class="course-card" onclick="showCertificate('${s.id}')"><h3>${s.title}</h3><span style="color:#10b981;font-weight:700;">عرض الشهادة →</span></div>`).join('');
+            }
+            switchView('certificate');
+        }
+
+        function showCertificate(stageId) {
+            const stage = courses.flatMap(c => c.stages).find(s => s.id === stageId);
+            if (!stage) return;
+            openCertificatesHub();
+            const enName = user?.enName || transliterate(user?.name || 'Student');
+            document.getElementById('cert-name-override').value = enName;
+            document.getElementById('cert-student-name').innerText = enName;
+            document.getElementById('cert-stage-name').innerText = stage.title;
+            document.getElementById('cert-date').innerText = `Issued on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+            document.getElementById('cert-id').innerText = `ID: CV-${stage.id.toUpperCase()}-2026`;
+            document.getElementById('cert-preview-area').style.display = 'block';
+        }
+
+        function syncCertNameOverride() { document.getElementById('cert-student-name').innerText = document.getElementById('cert-name-override').value.trim() || 'Student'; }
+        function runCode() { document.getElementById('livePreview').srcdoc = document.getElementById('codeInput').value; }
+        function toggleTheme() {
+            const isLight = document.body.getAttribute('data-theme') === 'light';
+            isLight ? document.body.removeAttribute('data-theme') : document.body.setAttribute('data-theme', 'light');
+            document.getElementById('theme-icon').setAttribute('data-lucide', isLight ? 'sun' : 'moon');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+            
+
+
+
+
+
+
